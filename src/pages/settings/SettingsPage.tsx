@@ -55,7 +55,7 @@ type UserRow = Profile & { user_roles: { role: AppRole }[] };
 function Users() {
   const { roles: myRoles, user } = useAuth(); const isSuper = myRoles.includes("super_admin"); const qc = useQueryClient(); const { toast } = useToast();
   const [create, setCreate] = React.useState(false); const [edit, setEdit] = React.useState<UserRow | null>(null); const [sel, setSel] = React.useState<AppRole[]>([]); const [active, setActive] = React.useState(true); const [busy, setBusy] = React.useState(false);
-  const { data, isLoading } = useQuery({ queryKey: ["users"], queryFn: async () => { const { data, error } = await supabase.from("profiles").select("*, user_roles(role)").order("full_name"); if (error) throw error; return data as unknown as UserRow[]; } });
+  const { data, isLoading } = useQuery({ queryKey: ["users"], queryFn: async () => { const { data, error } = await supabase.from("profiles").select("*, user_roles!user_roles_user_id_fkey(role)").order("full_name"); if (error) throw error; return data as unknown as UserRow[]; } });
   async function save() {
     if (!edit) return; setBusy(true);
     try {

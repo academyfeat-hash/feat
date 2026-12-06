@@ -25,7 +25,7 @@ export default function ChildrenPage() {
   const [form, setForm] = React.useState(sp.get("new") === "1" && isAdmin);
   React.useEffect(() => { if (sp.get("new")) { sp.delete("new"); setSp(sp, { replace: true }); } /* eslint-disable-next-line */ }, []);
   const { data, isLoading } = useQuery({ queryKey: ["children"], queryFn: async () => {
-    const { data, error } = await supabase.from("children").select("*, training_groups(name), coaches(full_name)").order("full_name"); if (error) throw error; return data as unknown as Row[];
+    const { data, error } = await supabase.from("children").select("*, training_groups(name), coaches!children_assigned_coach_id_fkey(full_name)").order("full_name"); if (error) throw error; return data as unknown as Row[];
   } });
   const { data: groups } = useQuery({ queryKey: ["groups-opt-all"], queryFn: async () => (await supabase.from("training_groups").select("id,name").order("name")).data ?? [] });
   const { data: coaches } = useQuery({ queryKey: ["coaches-opt-all"], queryFn: async () => (await supabase.from("coaches").select("id,full_name").order("full_name")).data ?? [] });

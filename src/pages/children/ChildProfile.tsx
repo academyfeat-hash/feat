@@ -53,7 +53,7 @@ export default function ChildProfile() {
   const canSeeFees = isAdmin || roles.includes("finance_officer") || roles.includes("parent");
   const [tab, setTab] = React.useState("overview"); const [edit, setEdit] = React.useState(false);
   const { data: c, isLoading } = useQuery({ queryKey: ["child", id], queryFn: async () => {
-    const { data, error } = await supabase.from("children").select("*, training_groups(name), coaches(full_name)").eq("id", id!).maybeSingle(); if (error) throw error; return data as unknown as Full | null;
+    const { data, error } = await supabase.from("children").select("*, training_groups(name), coaches!children_assigned_coach_id_fkey(full_name)").eq("id", id!).maybeSingle(); if (error) throw error; return data as unknown as Full | null;
   } });
   const { data: att } = useQuery({ queryKey: ["child-att", id], enabled: tab === "attendance", queryFn: async () => (await supabase.from("children_attendance").select("id,status,note,marked_at,training_sessions(session_date,training_groups(name))").eq("child_id", id!).order("marked_at", { ascending: false }).limit(200)).data ?? [] });
   const { data: pr } = useQuery({ queryKey: ["child-prayer", id], enabled: tab === "prayer", queryFn: async () => (await supabase.from("prayer_attendance").select("id,status,prayer_date,prayer_categories(name)").eq("child_id", id!).order("prayer_date", { ascending: false }).limit(300)).data ?? [] });
